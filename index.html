@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>员工离职登记表</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-dark: #0d47a1;
+    --success: #34a853;
+    --danger: #e53935;
+    --border: #d0d0d0;
+    --bg-light: #f5f7fa;
+    --text: #333;
+    --text-light: #888;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { 
+    -webkit-text-size-adjust: 100%; 
+    -webkit-tap-highlight-color: transparent;
+  }
+  body { 
+    font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif; 
+    background: #f0f2f5; 
+    color: var(--text);
+    line-height: 1.5;
+    overscroll-behavior: contain;
+  }
+
+  /* ===== 顶部工具栏 ===== */
+  .toolbar {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .toolbar h2 { font-size: 17px; font-weight: 600; white-space: nowrap; }
+  .toolbar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .toolbar button {
+    padding: 7px 16px;
+    border: 1.5px solid rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .toolbar button:active { background: rgba(255,255,255,0.35); }
+  .toolbar button.primary { background: #fff; color: var(--primary); border-color: #fff; font-weight: 600; }
+  .toolbar button.share-btn { background: rgba(255,200,0,0.3); border-color: rgba(255,200,0,0.8); }
+
+  /* 分享链接弹窗 */
+  .share-modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .share-modal-overlay.active { display: flex; }
+  .share-modal {
+    background: #fff;
+    width: 100%;
+    max-width: 600px;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  }
+  .share-modal h3 { font-size: 16px; margin-bottom: 12px; color: #333; }
+  .share-modal textarea {
+    width: 100%;
+    height: 120px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+    resize: vertical;
+    word-break: break-all;
+    outline: none;
+  }
+  .share-modal textarea:focus { border-color: var(--primary); }
+  .share-modal .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .share-modal .modal-actions button {
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid #ddd;
+    background: #f5f5f5;
+    color: #666;
+  }
+  .share-modal .modal-actions button.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .share-modal .modal-actions button.copy-link {
+    background: #4caf50;
+    color: #fff;
+    border-color: #4caf50;
+  }
+  .share-modal .hint { font-size: 12px; color: #999; margin-top: 8px; line-height: 1.5; }
+  .share-modal .import-area {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #eee;
+  }
+  .share-modal .import-area h4 { font-size: 14px; margin-bottom: 8px; color: #555; }
+
+  .form-area {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* ===== 表单编号 ===== */
+  .employee-bar {
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    border: 2px solid #4caf50;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .employee-bar .eid-label {
+    font-weight: 700;
+    font-size: 14px;
+    color: #2e7d32;
+  }
+  .employee-bar .eid-value {
+    font-family: 'Courier New', monospace;
+    font-size: 17px;
+    font-weight: 700;
+    color: #1b5e20;
+    background: #fff;
+    padding: 3px 10px;
+    border-radius: 4px;
+    border: 1px dashed #4caf50;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .employee-bar .eid-value:hover { border-style: solid; background: #f1f8e9; }
+  .employee-bar .eid-value .edit-hint {
+    font-size: 10px;
+    color: #888;
+    font-weight: 400;
+    letter-spacing: 0;
+    margin-left: 4px;
+  }
+  .employee-bar .eid-edit {
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+  .employee-bar .eid-edit input {
+    font-family: 'Courier New', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1b5e20;
+    border: 2px solid #4caf50;
+    border-radius: 6px;
+    padding: 4px 10px;
+    width: 200px;
+    outline: none;
+    letter-spacing: 1px;
+  }
+  .employee-bar .eid-edit input:focus { background: #f1f8e9; }
+  .employee-bar .eid-edit button {
+    padding: 5px 14px;
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .employee-bar .eid-edit .btn-ok {
+    background: #4caf50;
+    color: #fff;
+    font-weight: 600;
+  }
+  .employee-bar .eid-edit .btn-cancel-edit {
+    background: #eee;
+    color: #666;
+  }
+  .employee-bar .eid-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .employee-bar .eid-actions button {
+    padding: 4px 12px;
+    font-size: 12px;
+    border: 1px solid #4caf50;
+    background: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #2e7d32;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .employee-bar .eid-actions button:active { background: #e8f5e9; }
+
+  /* ===== 桌面端表格布局 ===== */
+  .desktop-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+  }
+  .desktop-table th, .desktop-table td {
+    border: 1.5px solid var(--border);
+    padding: 6px 8px;
+    vertical-align: middle;
+  }
+  .desktop-table th {
+    background: var(--bg-light);
+    font-weight: 600;
+    text-align: center;
+  }
+  .title-row td {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    padding: 14px;
+    background: #fafbfc;
+  }
+  .info-row td { height: 36px; }
+  .info-label { 
+    font-weight: 600; 
+    white-space: nowrap; 
+    background: #f8f9fa;
+    text-align: center;
+    width: 80px;
+  }
+  .section-title {
+    background: #e8edf2 !important;
+    font-weight: 700;
+    text-align: center;
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+  .dept-label {
+    background: #f0f4f8;
+    font-weight: 600;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  /* ===== 通用表单控件 ===== */
+  input[type="text"], input[type="date"], input[type="tel"], textarea, select {
+    width: 100%;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    outline: none;
+    font-size: 14px;
+    font-family: inherit;
+    padding: 6px 8px;
+    background: #fff;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--primary);
+    background: #fffde7;
+  }
+  textarea { resize: vertical; min-height: 50px; }
+
+  /* Checkbox */
+  .check-group { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .check-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid #888;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    transition: all 0.15s;
+    user-select: none;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .check-box.checked {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .check-label { font-size: 13px; cursor: pointer; }
+
+  /* ===== 签字区域 ===== */
+  .sig-area {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .sig-canvas-wrap {
+    position: relative;
+    border: 1.5px dashed #bbb;
+    border-radius: 6px;
+    background: #fff;
+    cursor: crosshair;
+    overflow: hidden;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .sig-canvas-wrap.signed { border-color: var(--success); border-style: solid; }
+  .sig-canvas-wrap canvas { display: block; }
+  .sig-placeholder {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #ccc;
+    font-size: 12px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .sig-canvas-wrap.signed .sig-placeholder { display: none; }
+  .sig-clear {
+    font-size: 11px;
+    color: var(--danger);
+    cursor: pointer;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    padding: 2px 4px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .confirm-text { font-size: 13px; line-height: 1.8; text-indent: 2em; }
+  .note-text { font-size: 12px; color: #666; padding: 8px; line-height: 1.6; }
+
+  /* ===== 移动端卡片布局 ===== */
+  .mobile-form { display: none; }
+
+  @media (max-width: 768px) {
+    .form-area { padding: 10px; }
+    .desktop-table { display: none !important; }
+    .mobile-form { display: block; }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .card-header {
+      background: linear-gradient(135deg, #f5f7fa, #e8edf2);
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 1px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-header.section {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font-size: 15px;
+      letter-spacing: 3px;
+      justify-content: center;
+    }
+    .card-body { padding: 12px 14px; }
+
+    .field {
+      margin-bottom: 10px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    .field-label {
+      font-size: 12px;
+      color: var(--text-light);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .field-row {
+      display: flex;
+      gap: 10px;
+    }
+    .field-row .field { flex: 1; }
+
+    .sig-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .sig-row .sig-label {
+      font-size: 12px;
+      color: var(--text-light);
+      white-space: nowrap;
+    }
+
+    /* 移动端签字 canvas 更大 */
+    .sig-canvas-wrap canvas {
+      /* 通过 JS 设置 */
+    }
+
+    .dept-card {
+      background: #fff;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .dept-card-header {
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary-dark);
+      border-bottom: 1px solid #90caf9;
+    }
+    .dept-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .dept-item:last-child { border-bottom: none; }
+    .dept-item-label {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-bottom: 4px;
+    }
+    .employee-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .employee-bar .eid-edit input { width: 160px; font-size: 14px; }
+  }
+
+  /* 桌面端隐藏移动端元素 */
+  @media (min-width: 769px) {
+    .mobile-form { display: none !important; }
+    .desktop-table { display: table; }
+  }
+
+  /* Print */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none !important; }
+    .employee-bar { display: none !important; }
+    .sig-clear { display: none !important; }
+    .mobile-form { display: none !important; }
+    .desktop-table { display: table !important; box-shadow: none; }
+    input, textarea { border: none !important; }
+    @page { size: A4 portrait; margin: 8mm; }
+  }
+
+  .toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    padding: 10px 20px;
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    border-radius: 20px;
+    font-size: 14px;
+    z-index: 9999;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* 签字弹窗（移动端用） */
+  .sig-modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sig-modal-overlay.active { display: flex; }
+  .sig-modal {
+    background: #fff;
+    width: 100%;
+    max-width: 500px;
+    border-radius: 16px 16px 0 0;
+    padding: 16px;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .sig-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .sig-modal-header h3 { font-size: 16px; }
+  .sig-modal-header button {
+    padding: 6px 16px;
+    font-size: 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sig-modal-header .btn-cancel {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    color: #666;
+    margin-right: 8px;
+  }
+  .sig-modal-header .btn-confirm {
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    color: #fff;
+    font-weight: 600;
+  }
+  .sig-modal canvas {
+    width: 100%;
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    background: #fff;
+    touch-action: none;
+  }
+  .sig-modal .sig-tip {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- 分享链接弹窗 -->
+<div class="share-modal-overlay" id="shareModal">
+  <div class="share-modal">
+    <h3>🔗 生成分享链接</h3>
+    <div style="margin-bottom:10px;">
+      <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+        <input type="checkbox" id="shareIncludeSig" style="width:16px;height:16px;">
+        包含手写签名（链接会较长）
+      </label>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <button class="primary" onclick="generateShareUrl()" style="flex:1;padding:10px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;background:var(--primary);color:#fff;">⚡ 生成分享链接</button>
+    </div>
+    <textarea id="shareUrl" readonly placeholder="点击上方按钮生成链接..."></textarea>
+    <div class="hint">💡 将此链接通过微信/钉钉/邮件发送给其他部门，对方打开即可看到所有已填写的内容。</div>
+    <div class="modal-actions">
+      <button class="copy-link" onclick="copyShareUrl()">📋 复制链接</button>
+      <button onclick="closeShareModal()">关闭</button>
+    </div>
+    <div class="import-area">
+      <h4>📥 导入分享链接</h4>
+      <textarea id="importUrl" placeholder="粘贴收到的分享链接到这里..."></textarea>
+      <div class="modal-actions">
+        <button class="primary" onclick="importFromUrl()">导入数据</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- 移动端签字弹窗 -->
+<div class="sig-modal-overlay" id="sigModal">
+  <div class="sig-modal">
+    <div class="sig-modal-header">
+      <h3 id="sigModalTitle">手写签字</h3>
+      <div>
+        <button class="btn-cancel" onclick="sigModalCancel()">清除</button>
+        <button class="btn-confirm" onclick="sigModalConfirm()">确认</button>
+      </div>
+    </div>
+    <canvas id="sigModalCanvas" width="600" height="200"></canvas>
+    <div class="sig-tip">请在上方区域手写签名</div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <h2>📋 离职登记表</h2>
+  <div class="actions">
+    <button onclick="saveData()">💾 暂存</button>
+    <button onclick="loadData()">📂 读取</button>
+    <button class="share-btn" onclick="openShareModal()">🔗 分享</button>
+    <button class="primary" onclick="exportPDF()">📄 导出</button>
+  </div>
+</div>
+
+<div class="form-area">
+  <!-- 表单编号 -->
+  <div class="employee-bar">
+    <span class="eid-label">🔖 编号：</span>
+    <span class="eid-value" id="formIdDisplay" onclick="startEditId()" title="点击编辑编号">
+      <span id="formIdText">——</span><span class="edit-hint">✏️</span>
+    </span>
+    <div class="eid-edit" id="eidEdit">
+      <input type="text" id="formIdInput" placeholder="输入自定义编号" maxlength="30">
+      <button class="btn-ok" onclick="confirmEditId()">确定</button>
+      <button class="btn-cancel-edit" onclick="cancelEditId()">取消</button>
+    </div>
+    <div class="eid-actions">
+      <button onclick="copyFormId()">📋 复制</button>
+      <button onclick="newForm()">➕ 新表</button>
+    </div>
+  </div>
+
+  <!-- ========== 桌面端：原表格 ========== -->
+  <table class="desktop-table" id="desktopTable">
+    <tr class="title-row"><td colspan="10">员工离职登记表</td></tr>
+    <tr class="info-row">
+      <td class="info-label">人员姓名</td>
+      <td><input type="text" id="f_name" placeholder="请输入"></td>
+      <td class="info-label">入职时间</td>
+      <td colspan="2"><input type="date" id="f_hire_date"></td>
+      <td class="info-label">最后工作日</td>
+      <td colspan="2"><input type="date" id="f_last_day"></td>
+      <td class="info-label">部门</td>
+      <td><input type="text" id="f_dept" placeholder="请输入"></td>
+    </tr>
+    <tr class="info-row">
+      <td class="info-label">职位</td>
+      <td colspan="9"><input type="text" id="f_position" placeholder="请输入"></td>
+    </tr>
+    <tr>
+      <td class="info-label" style="width:80px">离职事由</td>
+      <td colspan="9" style="padding:8px;">
+        <textarea id="f_reason" placeholder="请填写离职事由..." rows="3"></textarea>
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-top:8px;">
+          <span>员工签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_reason_wrap"><canvas id="sig_reason" width="160" height="50"></canvas><span class="sig-placeholder">点击签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_reason')">清除</button>
+          </div>
+          <span>日期：</span><input type="date" id="f_reason_date" style="width:140px;">
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td class="info-label">主管意见</td>
+      <td colspan="9" style="padding:8px;">
+        <textarea id="f_mgr_opinion" placeholder="主管意见..." rows="2"></textarea>
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-top:8px;">
+          <span>主管签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_mgr_wrap"><canvas id="sig_mgr" width="160" height="50"></canvas><span class="sig-placeholder">点击签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_mgr')">清除</button>
+          </div>
+          <span>日期：</span><input type="date" id="f_mgr_date" style="width:140px;">
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td class="info-label">部门经理<br>意见</td>
+      <td colspan="9" style="padding:8px;">
+        <textarea id="f_dm_opinion" placeholder="部门经理意见..." rows="2"></textarea>
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-top:8px;">
+          <span>签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_dm_wrap"><canvas id="sig_dm" width="160" height="50"></canvas><span class="sig-placeholder">点击签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_dm')">清除</button>
+          </div>
+          <span>日期：</span><input type="date" id="f_dm_date" style="width:140px;">
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td class="info-label">分管副总<br>意见</td>
+      <td colspan="9" style="padding:8px;">
+        <textarea id="f_vp_opinion" placeholder="分管副总意见..." rows="2"></textarea>
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-top:8px;">
+          <span>签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_vp_wrap"><canvas id="sig_vp" width="160" height="50"></canvas><span class="sig-placeholder">点击签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_vp')">清除</button>
+          </div>
+          <span>日期：</span><input type="date" id="f_vp_date" style="width:140px;">
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td class="info-label">人事跟进<br>落实情况</td>
+      <td colspan="9" style="padding:8px;">
+        <textarea id="f_hr_follow" placeholder="人事跟进落实情况..." rows="2"></textarea>
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-top:8px;">
+          <span>人事经理签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_hr_wrap"><canvas id="sig_hr" width="160" height="50"></canvas><span class="sig-placeholder">点击签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_hr')">清除</button>
+          </div>
+          <span>日期：</span><input type="date" id="f_hr_date" style="width:140px;">
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td class="info-label" colspan="2">人事分管领导意见</td>
+      <td colspan="4" style="padding:8px;">
+        <textarea id="f_hr_leader" placeholder="意见..." rows="2"></textarea>
+        <div style="text-align:right;margin-top:4px;">
+          <div class="sig-area" style="display:inline-flex;">
+            <div class="sig-canvas-wrap" id="sig_hr_leader_wrap"><canvas id="sig_hr_leader" width="140" height="45"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_hr_leader')">清除</button>
+          </div>
+        </div>
+      </td>
+      <td class="info-label">总经理意见</td>
+      <td colspan="3" style="padding:8px;">
+        <textarea id="f_gm_opinion" placeholder="意见..." rows="2"></textarea>
+        <div style="text-align:right;margin-top:4px;">
+          <div class="sig-area" style="display:inline-flex;">
+            <div class="sig-canvas-wrap" id="sig_gm_wrap"><canvas id="sig_gm" width="140" height="45"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_gm')">清除</button>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr><td class="section-title" colspan="10">离 职 手 续 办 理</td></tr>
+    <tr>
+      <th class="dept-label" style="width:80px;">负责部门</th>
+      <th style="width:110px;">项目</th>
+      <th colspan="7">明细</th>
+      <th style="width:100px;">接收人</th>
+    </tr>
+    <tr>
+      <td class="dept-label" rowspan="5">所在部门</td>
+      <td>工作档案资料<br>（含电子资料）</td>
+      <td colspan="7"><textarea id="f_doc_detail" placeholder="请填写交接明细..." rows="2" style="min-height:40px;"></textarea></td>
+      <td rowspan="5" style="padding:6px;">
+        <textarea id="f_dept_receiver" placeholder="接收人签字" rows="1" style="min-height:30px;"></textarea>
+        <div class="sig-area" style="margin-top:4px;">
+          <div class="sig-canvas-wrap" id="sig_dept_recv_wrap"><canvas id="sig_dept_recv" width="90" height="45"></canvas><span class="sig-placeholder">签字</span></div>
+          <button class="sig-clear" onclick="clearSig('sig_dept_recv')">清除</button>
+        </div>
+      </td>
+    </tr>
+    <tr><td>办公用品</td><td colspan="7"><input type="text" id="f_office_supplies" placeholder="请填写"></td></tr>
+    <tr>
+      <td>电脑密码</td>
+      <td colspan="3"><input type="text" id="f_pc_pwd" placeholder="请填写"></td>
+      <td>部门内部群</td>
+      <td colspan="3">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="check-label">取消情况：</span>
+          <div class="check-group" data-field="f_group_cancel">
+            <span class="check-box" onclick="toggleCheck(this)" data-val="已取消">✓</span><span class="check-label">已取消</span>
+            <span class="check-box" onclick="toggleCheck(this)" data-val="未取消">✓</span><span class="check-label">未取消</span>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>办公室钥匙</td>
+      <td colspan="3">
+        <div class="check-group" data-field="f_key">
+          <span class="check-box" onclick="toggleCheck(this)" data-val="无">✓</span><span class="check-label">无</span>
+          <span class="check-box" onclick="toggleCheck(this)" data-val="有">✓</span><span class="check-label">有</span>
+        </div>
+      </td>
+      <td colspan="4"></td>
+    </tr>
+    <tr><td colspan="8"></td></tr>
+    <tr>
+      <td class="dept-label" rowspan="5">办公室</td>
+      <td>短号及彩铃</td>
+      <td colspan="5"><input type="text" id="f_short_num" placeholder="请填写"></td>
+      <td>车牌号</td>
+      <td colspan="2"><input type="text" id="f_car_plate" placeholder="请填写"></td>
+    </tr>
+    <tr>
+      <td>公司宿舍</td>
+      <td colspan="2"><div class="check-group" data-field="f_dorm"><span class="check-box" onclick="toggleCheck(this)" data-val="无">✓</span><span class="check-label">无</span><span class="check-box" onclick="toggleCheck(this)" data-val="有">✓</span><span class="check-label">有</span></div></td>
+      <td>门禁</td>
+      <td colspan="2"><div class="check-group" data-field="f_access"><span class="check-box" onclick="toggleCheck(this)" data-val="无">✓</span><span class="check-label">无</span><span class="check-box" onclick="toggleCheck(this)" data-val="有">✓</span><span class="check-label">有</span></div></td>
+      <td>餐卡</td>
+      <td colspan="2"><div class="check-group" data-field="f_meal_card"><span class="check-box" onclick="toggleCheck(this)" data-val="无">✓</span><span class="check-label">无</span><span class="check-box" onclick="toggleCheck(this)" data-val="有">✓</span><span class="check-label">有</span></div></td>
+    </tr>
+    <tr>
+      <td>工作证</td>
+      <td colspan="2"><div class="check-group" data-field="f_work_permit"><span class="check-box" onclick="toggleCheck(this)" data-val="无">✓</span><span class="check-label">无</span><span class="check-box" onclick="toggleCheck(this)" data-val="有">✓</span><span class="check-label">有</span></div></td>
+      <td>APEC卡</td>
+      <td colspan="2"><div class="check-group" data-field="f_apec"><span class="check-box" onclick="toggleCheck(this)" data-val="无">✓</span><span class="check-label">无</span><span class="check-box" onclick="toggleCheck(this)" data-val="有">✓</span><span class="check-label">有</span></div></td>
+      <td>工装</td>
+      <td colspan="2"><div class="check-group" data-field="f_uniform"><span class="check-box" onclick="toggleCheck(this)" data-val="无">✓</span><span class="check-label">无</span><span class="check-box" onclick="toggleCheck(this)" data-val="有">✓</span><span class="check-label">有</span></div></td>
+    </tr>
+    <tr><td>发放时间</td><td colspan="2"><input type="text" id="f_issue_time" placeholder="请填写"></td><td>公司相关群</td><td colspan="5"><input type="text" id="f_company_groups" placeholder="请填写"></td></tr>
+    <tr>
+      <td colspan="4">上述事项经办情况：</td>
+      <td colspan="3"><textarea id="f_office_handle" placeholder="经办情况..." rows="1" style="min-height:30px;"></textarea></td>
+      <td colspan="3">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:12px;white-space:nowrap;">经办人签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_office_wrap"><canvas id="sig_office" width="100" height="45"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_office')">清除</button>
+          </div>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="10" style="text-align:right;padding-right:12px;">
+        <span style="font-size:12px;">工厂办公室：</span>
+        <div class="sig-area" style="display:inline-flex;">
+          <div class="sig-canvas-wrap" id="sig_factory_wrap"><canvas id="sig_factory" width="120" height="45"></canvas><span class="sig-placeholder">签字</span></div>
+          <button class="sig-clear" onclick="clearSig('sig_factory')">清除</button>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td class="dept-label">安全<br>管理部</td>
+      <td>安全管理手册</td>
+      <td colspan="3"><span>回收：</span><div class="check-group" data-field="f_safety_manual" style="margin-left:4px;display:inline-flex;"><span class="check-box" onclick="toggleCheck(this)" data-val="已回收">✓</span><span class="check-label">已回收</span><span class="check-box" onclick="toggleCheck(this)" data-val="未回收">✓</span><span class="check-label">未回收</span></div></td>
+      <td>安全群</td><td colspan="2"><input type="text" id="f_safety_group" placeholder="请填写"></td>
+      <td>经办：</td>
+      <td><div style="display:flex;align-items:center;gap:4px;"><textarea id="f_safety_handle" rows="1" style="min-height:30px;flex:1;"></textarea><div class="sig-area"><div class="sig-canvas-wrap" id="sig_safety_wrap"><canvas id="sig_safety" width="90" height="40"></canvas><span class="sig-placeholder">签字</span></div><button class="sig-clear" onclick="clearSig('sig_safety')">清除</button></div></div></td>
+    </tr>
+    <tr>
+      <td class="dept-label">风控部</td>
+      <td>应收/中信保</td>
+      <td colspan="5"><textarea id="f_risk_detail" placeholder="请填写..." rows="1" style="min-height:30px;"></textarea></td>
+      <td>经办：</td>
+      <td colspan="2"><div style="display:flex;align-items:center;gap:4px;"><textarea id="f_risk_handle" rows="1" style="min-height:30px;flex:1;"></textarea><div class="sig-area"><div class="sig-canvas-wrap" id="sig_risk_wrap"><canvas id="sig_risk" width="90" height="40"></canvas><span class="sig-placeholder">签字</span></div><button class="sig-clear" onclick="clearSig('sig_risk')">清除</button></div></div></td>
+    </tr>
+    <tr>
+      <td class="dept-label" rowspan="5">财务部</td>
+      <td colspan="7">是否存在公司欠款：</td>
+      <td colspan="2" rowspan="1"><div class="sig-area"><span style="font-size:11px;">经办人签字：</span><div class="sig-canvas-wrap" id="sig_fin1_wrap"><canvas id="sig_fin1" width="90" height="40"></canvas><span class="sig-placeholder">签字</span></div><button class="sig-clear" onclick="clearSig('sig_fin1')">清除</button></div></td>
+    </tr>
+    <tr>
+      <td colspan="7">费用报销情况：</td>
+      <td colspan="2"><div class="sig-area"><span style="font-size:11px;">经办人签字：</span><div class="sig-canvas-wrap" id="sig_fin2_wrap"><canvas id="sig_fin2" width="90" height="40"></canvas><span class="sig-placeholder">签字</span></div><button class="sig-clear" onclick="clearSig('sig_fin2')">清除</button></div></td>
+    </tr>
+    <tr>
+      <td>用友/CRM</td>
+      <td colspan="2">账号：<input type="text" id="f_yy_account" placeholder=""></td>
+      <td colspan="2">密码：<input type="text" id="f_yy_pwd" placeholder=""></td>
+      <td colspan="2">经办：<input type="text" id="f_yy_handle" placeholder=""></td>
+      <td colspan="2"><div class="sig-area"><span style="font-size:11px;">签字：</span><div class="sig-canvas-wrap" id="sig_fin3_wrap"><canvas id="sig_fin3" width="90" height="40"></canvas><span class="sig-placeholder">签字</span></div><button class="sig-clear" onclick="clearSig('sig_fin3')">清除</button></div></td>
+    </tr>
+    <tr>
+      <td>公司邮箱</td>
+      <td colspan="2">账号：<input type="text" id="f_email_account" placeholder=""></td>
+      <td colspan="2">密码：<input type="text" id="f_email_pwd" placeholder=""></td>
+      <td colspan="2">经办：<input type="text" id="f_email_handle" placeholder=""></td>
+      <td colspan="2"><div class="sig-area"><span style="font-size:11px;">签字：</span><div class="sig-canvas-wrap" id="sig_fin4_wrap"><canvas id="sig_fin4" width="90" height="40"></canvas><span class="sig-placeholder">签字</span></div><button class="sig-clear" onclick="clearSig('sig_fin4')">清除</button></div></td>
+    </tr>
+    <tr><td colspan="9"></td></tr>
+    <tr>
+      <td class="dept-label" rowspan="5">人力<br>资源部</td>
+      <td>公司相关群</td>
+      <td colspan="2">钉钉/微信 <input type="text" id="f_ding_group" placeholder="" style="margin-top:2px;"></td>
+      <td>薪富通群</td><td colspan="2"><input type="text" id="f_xft_group" placeholder=""></td>
+      <td>风控群</td>
+      <td colspan="2"><div style="display:flex;align-items:center;gap:4px;"><input type="text" id="f_risk_group" placeholder="" style="flex:1;"><div class="sig-area"><div class="sig-canvas-wrap" id="sig_hr_group_wrap"><canvas id="sig_hr_group" width="80" height="40"></canvas><span class="sig-placeholder">签字</span></div><button class="sig-clear" onclick="clearSig('sig_hr_group')">清除</button></div></div></td>
+    </tr>
+    <tr>
+      <td>工资标准</td><td colspan="2"><input type="text" id="f_salary_std" placeholder="请填写"></td>
+      <td>出勤天数</td><td><input type="text" id="f_attendance" placeholder=""></td>
+      <td>扣个税</td><td><input type="text" id="f_tax" placeholder=""></td>
+      <td colspan="2" rowspan="2"><div class="sig-area"><span style="font-size:11px;">工资核算签字：</span><div class="sig-canvas-wrap" id="sig_salary_wrap"><canvas id="sig_salary" width="90" height="40"></canvas><span class="sig-placeholder">签字</span></div><button class="sig-clear" onclick="clearSig('sig_salary')">清除</button></div></td>
+    </tr>
+    <tr>
+      <td>扣五险一金</td><td colspan="2"><input type="text" id="f_insurance" placeholder="请填写"></td>
+      <td>扣工装</td><td><input type="text" id="f_uniform_deduct" placeholder=""></td>
+      <td>其他</td><td><input type="text" id="f_other_amount" placeholder=""></td>
+    </tr>
+    <tr><td>工资核算</td><td colspan="7"></td><td colspan="2"></td></tr>
+    <tr>
+      <td>应发工资</td><td colspan="3"><input type="text" id="f_total_salary" placeholder="请填写"></td>
+      <td colspan="2">银行卡号：</td><td colspan="3"><input type="text" id="f_bank_card" placeholder="请填写"></td>
+    </tr>
+    <tr>
+      <td colspan="10" style="padding:12px;">
+        <p class="confirm-text">本人因个人原因申请离职，现确认及同意以上登记内容，物品移交及工资结算等办理完毕，此手续办完后，本人与公司再无任何劳动关系，双方再无任何劳资纠纷，保证不对外泄露公司的相关业务信息，不在外传播损害公司利益形象的言论。</p>
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-top:12px;">
+          <span>员工签名：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_final_wrap"><canvas id="sig_final" width="180" height="60"></canvas><span class="sig-placeholder">手写签字（必签）</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_final')">清除</button>
+          </div>
+        </div>
+        <div style="text-align:right;margin-top:8px;"><span>日期：</span><input type="date" id="f_final_date" style="width:160px;"></div>
+      </td>
+    </tr>
+    <tr>
+      <td class="info-label">备注</td>
+      <td colspan="9"><textarea id="f_remark" placeholder="备注..." rows="2"></textarea></td>
+    </tr>
+    <tr><td colspan="10" class="note-text">注：此表填写完毕交人力资源部，原件交财务入帐。</td></tr>
+  </table>
+
+  <!-- ========== 移动端：卡片式布局 ========== -->
+  <div class="mobile-form" id="mobileForm">
+    <!-- 基本信息 -->
+    <div class="card">
+      <div class="card-header">👤 基本信息</div>
+      <div class="card-body">
+        <div class="field-row">
+          <div class="field">
+            <div class="field-label">人员姓名 *</div>
+            <input type="text" id="m_name" placeholder="请输入姓名">
+          </div>
+          <div class="field">
+            <div class="field-label">部门</div>
+            <input type="text" id="m_dept" placeholder="请输入部门">
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">职位</div>
+          <input type="text" id="m_position" placeholder="请输入职位">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <div class="field-label">入职时间</div>
+            <input type="date" id="m_hire_date">
+          </div>
+          <div class="field">
+            <div class="field-label">最后工作日</div>
+            <input type="date" id="m_last_day">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 离职事由 -->
+    <div class="card">
+      <div class="card-header">📝 离职事由</div>
+      <div class="card-body">
+        <div class="field">
+          <textarea id="m_reason" placeholder="请填写离职事由..." rows="3"></textarea>
+        </div>
+        <div class="sig-row">
+          <span class="sig-label">员工签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_reason_wrap"><canvas id="sig_m_reason" width="200" height="60"></canvas><span class="sig-placeholder">点击签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_reason')">清除</button>
+          </div>
+          <span class="sig-label">日期：</span>
+          <input type="date" id="m_reason_date" style="width:130px;">
+        </div>
+      </div>
+    </div>
+
+    <!-- 主管意见 -->
+    <div class="card">
+      <div class="card-header">👔 主管意见</div>
+      <div class="card-body">
+        <textarea id="m_mgr_opinion" placeholder="主管意见..." rows="2"></textarea>
+        <div class="sig-row">
+          <span class="sig-label">签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_mgr_wrap"><canvas id="sig_m_mgr" width="160" height="50"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_mgr')">清除</button>
+          </div>
+          <span class="sig-label">日期：</span>
+          <input type="date" id="m_mgr_date" style="width:130px;">
+        </div>
+      </div>
+    </div>
+
+    <!-- 部门经理意见 -->
+    <div class="card">
+      <div class="card-header">🏢 部门经理意见</div>
+      <div class="card-body">
+        <textarea id="m_dm_opinion" placeholder="部门经理意见..." rows="2"></textarea>
+        <div class="sig-row">
+          <span class="sig-label">签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_dm_wrap"><canvas id="sig_m_dm" width="160" height="50"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_dm')">清除</button>
+          </div>
+          <span class="sig-label">日期：</span>
+          <input type="date" id="m_dm_date" style="width:130px;">
+        </div>
+      </div>
+    </div>
+
+    <!-- 分管副总意见 -->
+    <div class="card">
+      <div class="card-header">🎯 分管副总意见</div>
+      <div class="card-body">
+        <textarea id="m_vp_opinion" placeholder="分管副总意见..." rows="2"></textarea>
+        <div class="sig-row">
+          <span class="sig-label">签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_vp_wrap"><canvas id="sig_m_vp" width="160" height="50"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_vp')">清除</button>
+          </div>
+          <span class="sig-label">日期：</span>
+          <input type="date" id="m_vp_date" style="width:130px;">
+        </div>
+      </div>
+    </div>
+
+    <!-- 人事跟进 -->
+    <div class="card">
+      <div class="card-header">📋 人事跟进落实情况</div>
+      <div class="card-body">
+        <textarea id="m_hr_follow" placeholder="人事跟进落实情况..." rows="2"></textarea>
+        <div class="sig-row">
+          <span class="sig-label">人事经理签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_hr_wrap"><canvas id="sig_m_hr" width="160" height="50"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_hr')">清除</button>
+          </div>
+          <span class="sig-label">日期：</span>
+          <input type="date" id="m_hr_date" style="width:130px;">
+        </div>
+      </div>
+    </div>
+
+    <!-- 人事分管领导 + 总经理 -->
+    <div class="card">
+      <div class="card-header">🏛️ 人事分管领导意见</div>
+      <div class="card-body">
+        <textarea id="m_hr_leader" placeholder="意见..." rows="2"></textarea>
+        <div class="sig-row">
+          <span class="sig-label">签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_hr_leader_wrap"><canvas id="sig_m_hr_leader" width="140" height="45"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_hr_leader')">清除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">👔 总经理意见</div>
+      <div class="card-body">
+        <textarea id="m_gm_opinion" placeholder="意见..." rows="2"></textarea>
+        <div class="sig-row">
+          <span class="sig-label">签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_gm_wrap"><canvas id="sig_m_gm" width="140" height="45"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_gm')">清除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 离职手续办理 ===== -->
+    <div class="card">
+      <div class="card-header section">离 职 手 续 办 理</div>
+    </div>
+
+    <!-- 所在部门 -->
+    <div class="dept-card">
+      <div class="dept-card-header">📂 所在部门</div>
+      <div class="dept-item">
+        <div class="dept-item-label">工作档案资料（含电子资料）</div>
+        <textarea id="m_doc_detail" placeholder="请填写交接明细..." rows="2"></textarea>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">办公用品</div>
+        <input type="text" id="m_office_supplies" placeholder="请填写">
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">电脑密码</div>
+        <input type="text" id="m_pc_pwd" placeholder="请填写">
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">部门内部群取消情况</div>
+        <div class="check-group" data-field="m_group_cancel">
+          <span class="check-box" onclick="toggleCheck(this)" data-val="已取消">✓</span><span class="check-label">已取消</span>
+          <span class="check-box" onclick="toggleCheck(this)" data-val="未取消">✓</span><span class="check-label">未取消</span>
+        </div>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">办公室钥匙</div>
+        <div class="check-group" data-field="m_key">
+          <span class="check-box" onclick="toggleCheck(this)" data-val="无">✓</span><span class="check-label">无</span>
+          <span class="check-box" onclick="toggleCheck(this)" data-val="有">✓</span><span class="check-label">有</span>
+        </div>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">接收人签字</div>
+        <div class="sig-row">
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_dept_recv_wrap"><canvas id="sig_m_dept_recv" width="140" height="45"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_dept_recv')">清除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 办公室 -->
+    <div class="dept-card">
+      <div class="dept-card-header">🏢 办公室</div>
+      <div class="dept-item">
+        <div class="dept-item-label">短号及彩铃</div>
+        <input type="text" id="m_short_num" placeholder="请填写">
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">入厂车牌号</div>
+        <input type="text" id="m_car_plate" placeholder="请填写">
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">公司宿舍</div>
+        <div class="check-group" data-field="m_dorm">
+          <span class="check-box" onclick="toggleCheck(this)" data-val="无">✓</span><span class="check-label">无</span>
+          <span class="check-box" onclick="toggleCheck(this)" data-val="有">✓</span><span class="check-label">有</span>
+        </div>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">门禁</div>
+        <div class="check-group" data-field="m_access">
+          <span class="check-box" onclick="toggleCheck(this)" data-val="无">✓</span><span class="check-label">无</span>
+          <span class="check-box" onclick="toggleCheck(this)" data-val="有">✓</span><span class="check-label">有</span>
+        </div>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">食堂餐卡</div>
+        <div class="check-group" data-field="m_meal_card">
+          <span class="check-box" onclick="toggleCheck(this)" data-val="无">✓</span><span class="check-label">无</span>
+          <span class="check-box" onclick="toggleCheck(this)" data-val="有">✓</span><span class="check-label">有</span>
+        </div>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">工作证</div>
+        <div class="check-group" data-field="m_work_permit">
+          <span class="check-box" onclick="toggleCheck(this)" data-val="无">✓</span><span class="check-label">无</span>
+          <span class="check-box" onclick="toggleCheck(this)" data-val="有">✓</span><span class="check-label">有</span>
+        </div>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">APEC卡</div>
+        <div class="check-group" data-field="m_apec">
+          <span class="check-box" onclick="toggleCheck(this)" data-val="无">✓</span><span class="check-label">无</span>
+          <span class="check-box" onclick="toggleCheck(this)" data-val="有">✓</span><span class="check-label">有</span>
+        </div>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">工装</div>
+        <div class="check-group" data-field="m_uniform">
+          <span class="check-box" onclick="toggleCheck(this)" data-val="无">✓</span><span class="check-label">无</span>
+          <span class="check-box" onclick="toggleCheck(this)" data-val="有">✓</span><span class="check-label">有</span>
+        </div>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">公司相关群</div>
+        <input type="text" id="m_company_groups" placeholder="请填写">
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">经办情况</div>
+        <textarea id="m_office_handle" placeholder="经办情况..." rows="1"></textarea>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">经办人签字</div>
+        <div class="sig-row">
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_office_wrap"><canvas id="sig_m_office" width="140" height="45"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_office')">清除</button>
+          </div>
+        </div>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">工厂办公室签字</div>
+        <div class="sig-row">
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_factory_wrap"><canvas id="sig_m_factory" width="140" height="45"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_factory')">清除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 安全管理部 -->
+    <div class="dept-card">
+      <div class="dept-card-header">🔒 安全管理部</div>
+      <div class="dept-item">
+        <div class="dept-item-label">安全管理手册回收</div>
+        <div class="check-group" data-field="m_safety_manual">
+          <span class="check-box" onclick="toggleCheck(this)" data-val="已回收">✓</span><span class="check-label">已回收</span>
+          <span class="check-box" onclick="toggleCheck(this)" data-val="未回收">✓</span><span class="check-label">未回收</span>
+        </div>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">安全群</div>
+        <input type="text" id="m_safety_group" placeholder="请填写">
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">经办情况及签字</div>
+        <textarea id="m_safety_handle" placeholder="经办情况..." rows="1"></textarea>
+        <div class="sig-row">
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_safety_wrap"><canvas id="sig_m_safety" width="120" height="40"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_safety')">清除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 风控部 -->
+    <div class="dept-card">
+      <div class="dept-card-header">⚠️ 风控部</div>
+      <div class="dept-item">
+        <div class="dept-item-label">应收/中信保情况</div>
+        <textarea id="m_risk_detail" placeholder="请填写..." rows="1"></textarea>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">经办情况及签字</div>
+        <textarea id="m_risk_handle" placeholder="经办情况..." rows="1"></textarea>
+        <div class="sig-row">
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_risk_wrap"><canvas id="sig_m_risk" width="120" height="40"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_risk')">清除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 财务部 -->
+    <div class="dept-card">
+      <div class="dept-card-header">💰 财务部</div>
+      <div class="dept-item">
+        <div class="dept-item-label">是否存在公司欠款</div>
+        <div class="sig-row">
+          <span class="sig-label">经办人签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_fin1_wrap"><canvas id="sig_m_fin1" width="120" height="40"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_fin1')">清除</button>
+          </div>
+        </div>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">费用报销情况</div>
+        <div class="sig-row">
+          <span class="sig-label">经办人签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_fin2_wrap"><canvas id="sig_m_fin2" width="120" height="40"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_fin2')">清除</button>
+          </div>
+        </div>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">公司用友/CRM</div>
+        <div class="field-row">
+          <div class="field"><div class="field-label">账号</div><input type="text" id="m_yy_account" placeholder=""></div>
+          <div class="field"><div class="field-label">密码</div><input type="text" id="m_yy_pwd" placeholder=""></div>
+        </div>
+        <div class="field"><div class="field-label">经办情况</div><input type="text" id="m_yy_handle" placeholder=""></div>
+        <div class="sig-row">
+          <span class="sig-label">签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_fin3_wrap"><canvas id="sig_m_fin3" width="120" height="40"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_fin3')">清除</button>
+          </div>
+        </div>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">公司邮箱</div>
+        <div class="field-row">
+          <div class="field"><div class="field-label">账号</div><input type="text" id="m_email_account" placeholder=""></div>
+          <div class="field"><div class="field-label">密码</div><input type="text" id="m_email_pwd" placeholder=""></div>
+        </div>
+        <div class="field"><div class="field-label">经办情况</div><input type="text" id="m_email_handle" placeholder=""></div>
+        <div class="sig-row">
+          <span class="sig-label">签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_fin4_wrap"><canvas id="sig_m_fin4" width="120" height="40"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_fin4')">清除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 人力资源部 -->
+    <div class="dept-card">
+      <div class="dept-card-header">👥 人力资源部</div>
+      <div class="dept-item">
+        <div class="dept-item-label">公司相关群</div>
+        <div class="field-row">
+          <div class="field"><div class="field-label">钉钉/微信群</div><input type="text" id="m_ding_group" placeholder=""></div>
+          <div class="field"><div class="field-label">薪富通群</div><input type="text" id="m_xft_group" placeholder=""></div>
+        </div>
+        <div class="field">
+          <div class="field-label">风控群</div>
+          <input type="text" id="m_risk_group" placeholder="">
+        </div>
+      </div>
+      <div class="dept-item">
+        <div class="dept-item-label">工资核算</div>
+        <div class="field-row">
+          <div class="field"><div class="field-label">工资标准</div><input type="text" id="m_salary_std" placeholder="请填写"></div>
+          <div class="field"><div class="field-label">出勤天数</div><input type="text" id="m_attendance" placeholder=""></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><div class="field-label">扣个税</div><input type="text" id="m_tax" placeholder=""></div>
+          <div class="field"><div class="field-label">扣五险一金</div><input type="text" id="m_insurance" placeholder="请填写"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><div class="field-label">扣工装</div><input type="text" id="m_uniform_deduct" placeholder=""></div>
+          <div class="field"><div class="field-label">其他补/扣款</div><input type="text" id="m_other_amount" placeholder=""></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><div class="field-label">应发工资</div><input type="text" id="m_total_salary" placeholder="请填写"></div>
+          <div class="field"><div class="field-label">银行卡号</div><input type="text" id="m_bank_card" placeholder="请填写"></div>
+        </div>
+        <div class="sig-row">
+          <span class="sig-label">工资核算签字：</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_salary_wrap"><canvas id="sig_m_salary" width="140" height="45"></canvas><span class="sig-placeholder">签字</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_salary')">清除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 确认声明 -->
+    <div class="card">
+      <div class="card-header">✍️ 确认声明</div>
+      <div class="card-body">
+        <p class="confirm-text">本人因个人原因申请离职，现确认及同意以上登记内容，物品移交及工资结算等办理完毕，此手续办完后，本人与公司再无任何劳动关系，双方再无任何劳资纠纷，保证不对外泄露公司的相关业务信息，不在外传播损害公司利益形象的言论。</p>
+        <div class="sig-row" style="margin-top:12px;">
+          <span class="sig-label">员工签名 *</span>
+          <div class="sig-area">
+            <div class="sig-canvas-wrap" id="sig_m_final_wrap"><canvas id="sig_m_final" width="240" height="70"></canvas><span class="sig-placeholder">手写签字（必签）</span></div>
+            <button class="sig-clear" onclick="clearSig('sig_m_final')">清除</button>
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="sig-label">日期：</span>
+          <input type="date" id="m_final_date" style="width:140px;">
+        </div>
+      </div>
+    </div>
+
+    <!-- 备注 -->
+    <div class="card">
+      <div class="card-header">📎 备注</div>
+      <div class="card-body">
+        <textarea id="m_remark" placeholder="备注..." rows="2"></textarea>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:#999;padding:8px 4px;">注：此表填写完毕交人力资源部，原件交财务入帐。</div>
+  </div>
+</div>
+
+<script>
+// ===== 表单编号 =====
+function generateFormId() {
+  const now = new Date();
+  const d = now.getFullYear().toString() +
+    String(now.getMonth()+1).padStart(2,'0') +
+    String(now.getDate()).padStart(2,'0');
+  const r = Math.random().toString(36).substring(2,6).toUpperCase();
+  return 'LT' + d + '-' + r;
+}
+let currentFormId = localStorage.getItem('resign_form_id') || generateFormId();
+localStorage.setItem('resign_form_id', currentFormId);
+document.getElementById('formIdText').textContent = currentFormId;
+
+// 编辑编号
+function startEditId() {
+  document.getElementById('formIdDisplay').style.display = 'none';
+  const editDiv = document.getElementById('eidEdit');
+  editDiv.style.display = 'flex';
+  const input = document.getElementById('formIdInput');
+  input.value = currentFormId;
+  input.focus();
+  input.select();
+}
+
+function confirmEditId() {
+  const input = document.getElementById('formIdInput');
+  const newId = input.value.trim();
+  if (!newId) {
+    showToast('编号不能为空');
+    return;
+  }
+  if (newId === currentFormId) {
+    cancelEditId();
+    return;
+  }
+  // 检查是否已存在
+  const oldKey = getStorageKey();
+  currentFormId = newId;
+  localStorage.setItem('resign_form_id', currentFormId);
+  document.getElementById('formIdText').textContent = currentFormId;
+  
+  // 迁移旧数据（如果有）
+  const oldData = localStorage.getItem(oldKey);
+  if (oldData) {
+    localStorage.setItem(getStorageKey(), oldData);
+    localStorage.removeItem(oldKey);
+  }
+  
+  // 更新索引
+  let index = JSON.parse(localStorage.getItem('resign_form_index') || '[]');
+  const idx = index.findIndex(i => i.id === currentFormId);
+  const name = document.getElementById('f_name')?.value || document.getElementById('m_name')?.value || '未命名';
+  const dept = document.getElementById('f_dept')?.value || document.getElementById('m_dept')?.value || '';
+  const entry = { id: currentFormId, name, dept, date: new Date().toISOString().slice(0,10) };
+  if (idx >= 0) index[idx] = entry;
+  else index.push(entry);
+  localStorage.setItem('resign_form_index', JSON.stringify(index));
+  
+  cancelEditId();
+  showToast('编号已设为：' + currentFormId);
+}
+
+function cancelEditId() {
+  document.getElementById('eidEdit').style.display = 'none';
+  document.getElementById('formIdDisplay').style.display = '';
+}
+
+// 回车确认
+document.getElementById('formIdInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') confirmEditId();
+  if (e.key === 'Escape') cancelEditId();
+});
+
+function copyFormId() {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(currentFormId);
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = currentFormId;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  showToast('编号已复制');
+}
+
+function newForm() {
+  if (!confirm('新建表单将清空当前内容，确定？')) return;
+  currentFormId = generateFormId();
+  localStorage.setItem('resign_form_id', currentFormId);
+  document.getElementById('formIdText').textContent = currentFormId;
+  location.reload();
+}
+
+// ===== 桌面/移动端字段映射 =====
+// 桌面端 id -> 移动端 id
+const fieldMap = {
+  'f_name':'m_name','f_dept':'m_dept','f_position':'m_position',
+  'f_hire_date':'m_hire_date','f_last_day':'m_last_day',
+  'f_reason':'m_reason','f_reason_date':'m_reason_date',
+  'f_mgr_opinion':'m_mgr_opinion','f_mgr_date':'m_mgr_date',
+  'f_dm_opinion':'m_dm_opinion','f_dm_date':'m_dm_date',
+  'f_vp_opinion':'m_vp_opinion','f_vp_date':'m_vp_date',
+  'f_hr_follow':'m_hr_follow','f_hr_date':'m_hr_date',
+  'f_hr_leader':'m_hr_leader','f_gm_opinion':'m_gm_opinion',
+  'f_doc_detail':'m_doc_detail','f_office_supplies':'m_office_supplies',
+  'f_pc_pwd':'m_pc_pwd','f_short_num':'m_short_num',
+  'f_car_plate':'m_car_plate','f_company_groups':'m_company_groups',
+  'f_office_handle':'m_office_handle',
+  'f_safety_group':'m_safety_group','f_safety_handle':'m_safety_handle',
+  'f_risk_detail':'m_risk_detail','f_risk_handle':'m_risk_handle',
+  'f_yy_account':'m_yy_account','f_yy_pwd':'m_yy_pwd','f_yy_handle':'m_yy_handle',
+  'f_email_account':'m_email_account','f_email_pwd':'m_email_pwd','f_email_handle':'m_email_handle',
+  'f_ding_group':'m_ding_group','f_xft_group':'m_xft_group','f_risk_group':'m_risk_group',
+  'f_salary_std':'m_salary_std','f_attendance':'m_attendance',
+  'f_tax':'m_tax','f_insurance':'m_insurance',
+  'f_uniform_deduct':'m_uniform_deduct','f_other_amount':'m_other_amount',
+  'f_total_salary':'m_total_salary','f_bank_card':'m_bank_card',
+  'f_final_date':'m_final_date','f_remark':'m_remark',
+};
+// checkbox field map
+const checkFieldMap = {
+  'f_group_cancel':'m_group_cancel','f_key':'m_key',
+  'f_dorm':'m_dorm','f_access':'m_access','f_meal_card':'m_meal_card',
+  'f_work_permit':'m_work_permit','f_apec':'m_apec','f_uniform':'m_uniform',
+  'f_safety_manual':'m_safety_manual',
+};
+// signature map: desktop sig id -> mobile sig id
+const sigMap = {
+  'sig_reason':'sig_m_reason','sig_mgr':'sig_m_mgr','sig_dm':'sig_m_dm',
+  'sig_vp':'sig_m_vp','sig_hr':'sig_m_hr',
+  'sig_hr_leader':'sig_m_hr_leader','sig_gm':'sig_m_gm',
+  'sig_dept_recv':'sig_m_dept_recv','sig_office':'sig_m_office',
+  'sig_factory':'sig_m_factory','sig_safety':'sig_m_safety',
+  'sig_risk':'sig_m_risk',
+  'sig_fin1':'sig_m_fin1','sig_fin2':'sig_m_fin2',
+  'sig_fin3':'sig_m_fin3','sig_fin4':'sig_m_fin4',
+  'sig_salary':'sig_m_salary','sig_final':'sig_m_final',
+};
+
+// Detect if mobile
+function isMobile() {
+  return window.innerWidth <= 768;
+}
+
+// ===== Signature Manager =====
+const signatures = {};
+
+function initSigCanvas(canvasId, width, height) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const wrap = document.getElementById(canvasId + '_wrap');
+  if (!wrap) return;
+  
+  const ctx = canvas.getContext('2d');
+  let drawing = false;
+  let hasSig = false;
+  
+  const dpr = window.devicePixelRatio || 1;
+  const w = width || parseInt(canvas.getAttribute('width'));
+  const h = height || parseInt(canvas.getAttribute('height'));
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  ctx.scale(dpr, dpr);
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#1a1a1a';
+  
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const src = e.touches && e.touches.length > 0
+      ? e.touches[0]
+      : (e.changedTouches && e.changedTouches.length > 0 ? e.changedTouches[0] : e);
+    return { x: src.clientX - r.left, y: src.clientY - r.top };
+  }
+  
+  function startDraw(e) {
+    e.preventDefault(); e.stopPropagation();
+    drawing = true;
+    const p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  }
+  function draw(e) {
+    if (!drawing) return;
+    e.preventDefault(); e.stopPropagation();
+    const p = getPos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    hasSig = true;
+    wrap.classList.add('signed');
+  }
+  function stopDraw(e) {
+    if (drawing) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      drawing = false;
+    }
+  }
+  
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', stopDraw);
+  canvas.addEventListener('mouseleave', stopDraw);
+  canvas.addEventListener('touchstart', startDraw, {passive:false});
+  canvas.addEventListener('touchmove', draw, {passive:false});
+  canvas.addEventListener('touchend', stopDraw, {passive:false});
+  canvas.addEventListener('touchcancel', stopDraw, {passive:false});
+  
+  signatures[canvasId] = {
+    canvas, ctx, wrap, hasSig: () => hasSig,
+    clear: () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasSig = false;
+      wrap.classList.remove('signed');
+    },
+    getDataURL: () => canvas.toDataURL('image/png')
+  };
+}
+
+function clearSig(id) {
+  if (signatures[id]) signatures[id].clear();
+}
+
+function toggleCheck(el) {
+  const group = el.parentElement;
+  const boxes = group.querySelectorAll('.check-box');
+  const was = el.classList.contains('checked');
+  boxes.forEach(b => b.classList.remove('checked'));
+  if (!was) el.classList.add('checked');
+}
+
+// Init all canvases - both desktop and mobile
+function initAllSigs() {
+  // Desktop sigs
+  const desktopSigs = [
+    'sig_reason','sig_mgr','sig_dm','sig_vp','sig_hr',
+    'sig_hr_leader','sig_gm','sig_dept_recv','sig_office',
+    'sig_factory','sig_safety','sig_risk',
+    'sig_fin1','sig_fin2','sig_fin3','sig_fin4',
+    'sig_salary','sig_final'
+  ];
+  desktopSigs.forEach(id => initSigCanvas(id));
+  
+  // Mobile sigs
+  const mobileSigs = [
+    'sig_m_reason','sig_m_mgr','sig_m_dm','sig_m_vp','sig_m_hr',
+    'sig_m_hr_leader','sig_m_gm','sig_m_dept_recv','sig_m_office',
+    'sig_m_factory','sig_m_safety','sig_m_risk',
+    'sig_m_fin1','sig_m_fin2','sig_m_fin3','sig_m_fin4',
+    'sig_m_salary','sig_m_final'
+  ];
+  mobileSigs.forEach(id => initSigCanvas(id));
+}
+initAllSigs();
+
+// ===== 同步桌面/移动端数据 =====
+function syncFields() {
+  // 同步文本字段
+  for (const [desk, mob] of Object.entries(fieldMap)) {
+    const dEl = document.getElementById(desk);
+    const mEl = document.getElementById(mob);
+    if (dEl && mEl) {
+      // 双向同步：哪个有值就同步到另一个
+      if (document.activeElement === dEl) {
+        mEl.value = dEl.value;
+      } else if (document.activeElement === mEl) {
+        dEl.value = mEl.value;
+      }
+    }
+  }
+  // 同步 checkbox
+  for (const [desk, mob] of Object.entries(checkFieldMap)) {
+    const dGroup = document.querySelector(`[data-field="${desk}"]`);
+    const mGroup = document.querySelector(`[data-field="${mob}"]`);
+    if (dGroup && mGroup) {
+      const dChecked = dGroup.querySelector('.checked');
+      const mChecked = mGroup.querySelector('.checked');
+      if (dChecked && document.activeElement && dGroup.contains(document.activeElement)) {
+        mGroup.querySelectorAll('.check-box').forEach(b => {
+          b.classList.toggle('checked', b.dataset.val === dChecked.dataset.val);
+        });
+      } else if (mChecked && document.activeElement && mGroup.contains(document.activeElement)) {
+        dGroup.querySelectorAll('.check-box').forEach(b => {
+          b.classList.toggle('checked', b.dataset.val === mChecked.dataset.val);
+        });
+      }
+    }
+  }
+}
+
+// 监听所有输入变化
+document.addEventListener('input', syncFields);
+document.addEventListener('change', syncFields);
+
+// ===== Save / Load =====
+function getStorageKey() { return 'resign_form_' + currentFormId; }
+
+function collectData() {
+  const data = { _formId: currentFormId, _timestamp: new Date().toISOString() };
+  
+  // 收集桌面端字段（主）
+  document.querySelectorAll('#desktopTable input[type="text"], #desktopTable input[type="date"], #desktopTable textarea').forEach(el => {
+    if (el.id) data[el.id] = el.value;
+  });
+  // 收集移动端独有的或同步后的值
+  document.querySelectorAll('#mobileForm input[type="text"], #mobileForm input[type="date"], #mobileForm textarea').forEach(el => {
+    if (el.id) {
+      // 如果桌面端有对应字段，优先用桌面端的
+      const deskId = Object.keys(fieldMap).find(k => fieldMap[k] === el.id);
+      if (!deskId || !data[deskId]) {
+        data[el.id] = el.value;
+      }
+    }
+  });
+  
+  // 收集桌面端 checkbox
+  document.querySelectorAll('#desktopTable .check-group').forEach(group => {
+    const field = group.dataset.field;
+    const checked = group.querySelector('.checked');
+    data[field] = checked ? checked.dataset.val : '';
+  });
+  // 收集移动端 checkbox
+  document.querySelectorAll('#mobileForm .check-group').forEach(group => {
+    const field = group.dataset.field;
+    const checked = group.querySelector('.checked');
+    data[field] = checked ? checked.dataset.val : '';
+  });
+  
+  // 收集签名（桌面端为主，同时保存移动端签名作为备用）
+  for (const [id, sig] of Object.entries(signatures)) {
+    if (sig.hasSig()) {
+      data['sig_' + id] = sig.getDataURL();
+    }
+  }
+  
+  return data;
+}
+
+function saveData() {
+  // 先同步
+  syncFields();
+  
+  const data = collectData();
+  const json = JSON.stringify(data);
+  localStorage.setItem(getStorageKey(), json);
+  
+  // 维护索引
+  let index = JSON.parse(localStorage.getItem('resign_form_index') || '[]');
+  const existing = index.findIndex(i => i.id === currentFormId);
+  const entry = {
+    id: currentFormId,
+    name: data.f_name || data.m_name || '未命名',
+    dept: data.f_dept || data.m_dept || '',
+    date: new Date().toISOString().slice(0, 10)
+  };
+  if (existing >= 0) index[existing] = entry;
+  else index.push(entry);
+  localStorage.setItem('resign_form_index', JSON.stringify(index));
+  
+  // 下载
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `离职登记表_${entry.name}_${currentFormId}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('已保存并下载');
+}
+
+function loadData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (data._formId) {
+          currentFormId = data._formId;
+          localStorage.setItem('resign_form_id', currentFormId);
+          document.getElementById('formIdText').textContent = currentFormId;
+        }
+        applyData(data);
+        showToast('已加载');
+      } catch(err) {
+        showToast('文件格式错误');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function applyData(data) {
+  for (const [key, val] of Object.entries(data)) {
+    if (key.startsWith('_') || key.startsWith('sig_')) continue;
+    
+    // 桌面端字段
+    const el = document.getElementById(key);
+    if (el) { el.value = val; continue; }
+    
+    // 移动端字段
+    const mEl = document.getElementById(key);
+    if (mEl) { mEl.value = val; continue; }
+    
+    // checkbox
+    const group = document.querySelector(`[data-field="${key}"]`);
+    if (group) {
+      group.querySelectorAll('.check-box').forEach(b => {
+        b.classList.toggle('checked', b.dataset.val === val);
+      });
+    }
+  }
+  
+  // 同步字段到另一端
+  for (const [desk, mob] of Object.entries(fieldMap)) {
+    const dEl = document.getElementById(desk);
+    const mEl = document.getElementById(mob);
+    if (dEl && mEl) {
+      if (dEl.value && !mEl.value) mEl.value = dEl.value;
+      else if (mEl.value && !dEl.value) dEl.value = mEl.value;
+    }
+  }
+  for (const [desk, mob] of Object.entries(checkFieldMap)) {
+    const dGroup = document.querySelector(`[data-field="${desk}"]`);
+    const mGroup = document.querySelector(`[data-field="${mob}"]`);
+    if (dGroup && mGroup) {
+      const dChecked = dGroup.querySelector('.checked');
+      const mChecked = mGroup.querySelector('.checked');
+      if (dChecked && !mChecked) {
+        mGroup.querySelectorAll('.check-box').forEach(b => {
+          b.classList.toggle('checked', b.dataset.val === dChecked.dataset.val);
+        });
+      } else if (mChecked && !dChecked) {
+        dGroup.querySelectorAll('.check-box').forEach(b => {
+          b.classList.toggle('checked', b.dataset.val === mChecked.dataset.val);
+        });
+      }
+    }
+  }
+  
+  // 恢复签名
+  for (const [key, val] of Object.entries(data)) {
+    if (!key.startsWith('sig_') || !val) continue;
+    const sigId = key.replace('sig_', '');
+    const sig = signatures[sigId];
+    if (sig) {
+      const img = new Image();
+      img.onload = () => {
+        sig.ctx.clearRect(0, 0, sig.canvas.width, sig.canvas.height);
+        sig.ctx.save();
+        sig.ctx.setTransform(1, 0, 0, 1, 0, 0);
+        sig.ctx.drawImage(img, 0, 0, sig.canvas.width, sig.canvas.height);
+        sig.ctx.restore();
+        sig.wrap.classList.add('signed');
+      };
+      img.src = val;
+    }
+  }
+}
+
+// ===== Export PDF =====
+async function exportPDF() {
+  showToast('正在生成PDF...');
+  
+  syncFields();
+  
+  if (!window.html2canvas) {
+    await loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+  }
+  if (!window.jspdf) {
+    await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+  }
+  
+  // 导出时用桌面端表格
+  const formArea = document.querySelector('.desktop-table') || document.getElementById('formArea');
+  document.querySelectorAll('.sig-clear').forEach(b => b.style.display = 'none');
+  
+  const canvas = await html2canvas(formArea, {
+    scale: 2, useCORS: true, backgroundColor: '#fff', logging: false
+  });
+  
+  document.querySelectorAll('.sig-clear').forEach(b => b.style.display = '');
+  
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF('p', 'mm', 'a4');
+  const margin = 8;
+  const contentWidth = 210 - margin * 2;
+  const imgWidth = contentWidth;
+  const imgHeight = (canvas.height * imgWidth) / canvas.width;
+  
+  if (imgHeight <= 297 - margin * 2) {
+    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', margin, margin, imgWidth, imgHeight);
+  } else {
+    const pageContentHeight = 297 - margin * 2;
+    const scaledPageHeight = (pageContentHeight * canvas.width) / imgWidth;
+    let yOffset = 0, page = 0;
+    while (yOffset < canvas.height) {
+      if (page > 0) pdf.addPage();
+      const sliceHeight = Math.min(scaledPageHeight, canvas.height - yOffset);
+      const sliceCanvas = document.createElement('canvas');
+      sliceCanvas.width = canvas.width;
+      sliceCanvas.height = sliceHeight;
+      const sctx = sliceCanvas.getContext('2d');
+      sctx.drawImage(canvas, 0, yOffset, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
+      const sliceImgHeight = (sliceHeight * imgWidth) / canvas.width;
+      pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', margin, margin, imgWidth, sliceImgHeight);
+      yOffset += sliceHeight;
+      page++;
+    }
+  }
+  
+  const name = document.getElementById('f_name').value || document.getElementById('m_name').value || '未命名';
+  pdf.save(`员工离职登记表_${name}_${currentFormId}.pdf`);
+  showToast('PDF已生成');
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Auto-load from URL params first (sharing link), then localStorage fallback
+(function() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const sharedData = urlParams.get('d');
+  if (sharedData) {
+    try {
+      const json = lzDecompress(decodeURIComponent(sharedData));
+      const data = JSON.parse(json);
+      if (data._formId) {
+        currentFormId = data._formId;
+        localStorage.setItem('resign_form_id', currentFormId);
+        document.getElementById('formIdText').textContent = currentFormId;
+      }
+      // Delay apply to ensure DOM is ready
+      setTimeout(() => {
+        applyData(data);
+        showToast('✅ 已从分享链接加载数据');
+      }, 100);
+      // Clean URL without reloading
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+      return; // Skip localStorage load
+    } catch(e) {
+      console.warn('Failed to load shared data:', e);
+    }
+  }
+  // Fallback: load from localStorage
+  const saved = localStorage.getItem(getStorageKey());
+  if (saved) {
+    try { applyData(JSON.parse(saved)); } catch(e) {}
+  }
+})();
+
+// ===== LZ Compression (for URL sharing) =====
+// Minimal LZ-based compressor - handles Unicode properly
+function lzCompress(str) {
+  if (!str) return '';
+  // Use TextEncoder for proper Unicode handling
+  const bytes = new TextEncoder().encode(str);
+  // Convert bytes to string for compression
+  let s = '';
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+
+  const dict = {};
+  const out = [];
+  let w = '';
+  let dictSize = 256;
+  for (let i = 0; i < 256; i++) dict[String.fromCharCode(i)] = i;
+
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    const wc = w + c;
+    if (dict[wc] !== undefined) {
+      w = wc;
+    } else {
+      out.push(dict[w]);
+      if (dictSize < 65536) dict[wc] = dictSize++;
+      w = c;
+    }
+  }
+  if (w) out.push(dict[w]);
+
+  // Encode output codes as base64
+  // Pack codes as 2-byte (up to 65535)
+  const codeBytes = new Uint8Array(out.length * 2);
+  for (let i = 0; i < out.length; i++) {
+    codeBytes[i * 2] = (out[i] >> 8) & 0xFF;
+    codeBytes[i * 2 + 1] = out[i] & 0xFF;
+  }
+  let binary = '';
+  for (let i = 0; i < codeBytes.length; i++) binary += String.fromCharCode(codeBytes[i]);
+  return btoa(binary);
+}
+
+function lzDecompress(b64) {
+  if (!b64) return '';
+  const binary = atob(b64);
+  const codeBytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) codeBytes[i] = binary.charCodeAt(i);
+
+  const codes = [];
+  for (let i = 0; i < codeBytes.length; i += 2) {
+    codes.push((codeBytes[i] << 8) | codeBytes[i + 1]);
+  }
+
+  const dict = {};
+  let dictSize = 256;
+  for (let i = 0; i < 256; i++) dict[i] = String.fromCharCode(i);
+
+  let w = String.fromCharCode(codes[0]);
+  let result = w;
+  for (let i = 1; i < codes.length; i++) {
+    const k = codes[i];
+    let entry;
+    if (dict[k] !== undefined) {
+      entry = dict[k];
+    } else if (k === dictSize) {
+      entry = w + w[0];
+    } else {
+      throw new Error('Invalid compressed data');
+    }
+    result += entry;
+    if (dictSize < 65536) dict[dictSize++] = w + entry[0];
+    w = entry;
+  }
+
+  // Convert back from byte string to UTF-8
+  const resultBytes = new Uint8Array(result.length);
+  for (let i = 0; i < result.length; i++) resultBytes[i] = result.charCodeAt(i);
+  return new TextDecoder().decode(resultBytes);
+}
+
+// ===== Share Modal =====
+function openShareModal() {
+  document.getElementById('shareModal').classList.add('active');
+  document.getElementById('shareUrl').value = '';
+  document.getElementById('importUrl').value = '';
+}
+
+function closeShareModal() {
+  document.getElementById('shareModal').classList.remove('active');
+}
+
+function generateShareUrl() {
+  syncFields();
+  const includeSig = document.getElementById('shareIncludeSig').checked;
+  const data = collectData();
+
+  // If not including signatures, strip them
+  if (!includeSig) {
+    for (const key of Object.keys(data)) {
+      if (key.startsWith('sig_')) delete data[key];
+    }
+  }
+
+  const json = JSON.stringify(data);
+  const compressed = lzCompress(json);
+  const base = window.location.href.split('?')[0];
+  const url = base + '?d=' + encodeURIComponent(compressed);
+
+  document.getElementById('shareUrl').value = url;
+
+  // Show size info and warnings
+  const sizeKB = Math.round(url.length / 1024 * 10) / 10;
+  if (url.length > 8000) {
+    showToast(`⚠️ 链接较长 (${sizeKB}KB)，建议用邮件发送`);
+  } else {
+    showToast(`链接已生成 (${sizeKB} KB)`);
+  }
+  return url;
+}
+
+function copyShareUrl() {
+  const url = generateShareUrl();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => showToast('链接已复制！'));
+  } else {
+    const ta = document.getElementById('shareUrl');
+    ta.select();
+    document.execCommand('copy');
+    showToast('链接已复制！');
+  }
+}
+
+function importFromUrl() {
+  let urlStr = document.getElementById('importUrl').value.trim();
+  if (!urlStr) { showToast('请粘贴分享链接'); return; }
+
+  try {
+    // Extract data param from URL
+    let encoded;
+    if (urlStr.includes('?d=')) {
+      encoded = urlStr.split('?d=')[1].split('&')[0];
+    } else if (urlStr.includes('&d=')) {
+      encoded = urlStr.split('&d=')[1].split('&')[0];
+    } else {
+      // Maybe it's just the encoded data
+      encoded = urlStr;
+    }
+
+    const json = lzDecompress(decodeURIComponent(encoded));
+    const data = JSON.parse(json);
+    if (data._formId) {
+      currentFormId = data._formId;
+      localStorage.setItem('resign_form_id', currentFormId);
+      document.getElementById('formIdText').textContent = currentFormId;
+    }
+    applyData(data);
+    closeShareModal();
+    showToast('✅ 数据导入成功！');
+
+    // Update URL without reload
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  } catch(e) {
+    console.error('Import failed:', e);
+    showToast('❌ 导入失败，请检查链接是否完整');
+  }
+}
+
+// Close modal on overlay click
+document.getElementById('shareModal').addEventListener('click', function(e) {
+  if (e.target === this) closeShareModal();
+});
+</script>
+</body>
+</html>
